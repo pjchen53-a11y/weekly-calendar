@@ -274,6 +274,25 @@
 let currentWeekStart = getMonday(new Date());
 let allData = loadAll();
 
+// =====================================================
+// ★★★ 預設設定（寫在檔案裡，所有電腦共用）★★★
+// 填入後儲存，透過 OneDrive / GitHub 同步到所有裝置
+// =====================================================
+const DEFAULT_CONFIG = {
+  firebase: {
+    apiKey:      'AIzaSyDGoJqFyRIMd2eX1Xcru-IkfbrjzD5MtLA',   // 例如 'AIzaSyB...'
+    projectId:   'realtime-database-e813d',   // 例如 'realtime-database-e813d'
+    databaseURL: 'ttps://realtime-database-e813d-default-rtdb.asia-southeast1.firebasedatabase.app',   // 例如 'https://realtime-database-e813d-default-rtdb.firebaseio.com'
+  },
+  gcal: {
+    clientId:        '629993591063-s1udl1o0ubme0q9m23lh2o4r2j9b8ti1.apps.googleusercontent.com',          // 例如 '123456789.apps.googleusercontent.com'
+    calendarId:      'primary',   // 日曆 ID
+    excludeKeywords: '辦公室',    // 排除關鍵字，逗號分隔
+    autoSync:        true,        // 每週一 08:00 自動同步
+  },
+};
+// =====================================================
+
 function getMonday(d) {
   const date = new Date(d);
   const day = date.getDay();
@@ -373,8 +392,9 @@ let fbListener = null;
 let fbSyncing = false; // prevent echo loop
 
 function getFbSettings() {
-  try { return JSON.parse(localStorage.getItem('fbSettings') || '{}'); }
-  catch { return {}; }
+  const defaults = { ...DEFAULT_CONFIG.firebase };
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem('fbSettings') || '{}') }; }
+  catch { return defaults; }
 }
 function saveFbSettings(s) {
   localStorage.setItem('fbSettings', JSON.stringify(s));
@@ -701,7 +721,7 @@ let gcalTokenClient = null;
 let gcalAccessToken = null;
 
 function getGcalSettings() {
-  const defaults = { excludeKeywords: '辦公室' };
+  const defaults = { ...DEFAULT_CONFIG.gcal };
   try { return { ...defaults, ...JSON.parse(localStorage.getItem('gcalSettings') || '{}') }; }
   catch { return defaults; }
 }
